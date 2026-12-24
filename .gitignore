@@ -3,3 +3,6 @@
 *.flac
 *.wav
 *.ipa
+
+WatchBridge/
+dist/

@@ -59,6 +59,9 @@ struct ContentView: View {
                 .onDelete { player.delete(at: $0) }
             }
             .navigationTitle("Música")
+            .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+                player.reload()
+            }
             .toolbar {
                 Button { importing = true } label: { Image(systemName: "plus") }
             }
