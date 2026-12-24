@@ -1,0 +1,20 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  ipa:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - run: xcodegen generate
+      - run: xcodebuild -project Musica.xcodeproj -scheme Musica -configuration Release -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+      - name: Empacotar IPA
+        run: |
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/Musica.app Payload/
+          test -d Payload/Musica.app/Watch/MusicaWatch.app
+          zip -qr Musica.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Musica-ipa
+          path: Musica.ipa

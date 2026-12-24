@@ -1,0 +1,40 @@
+name: Musica
+options:
+  bundleIdPrefix: pt.josepires
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+targets:
+  Musica:
+    type: application
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources: [iOS, Shared]
+    info:
+      path: iOS/Info.plist
+      properties:
+        CFBundleDisplayName: Musica
+        UILaunchScreen: {}
+        UIBackgroundModes: [audio]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: pt.josepires.musica
+        TARGETED_DEVICE_FAMILY: "1"
+    dependencies:
+      - target: MusicaWatch
+    scheme: {}
+  MusicaWatch:
+    type: application
+    platform: watchOS
+    deploymentTarget: "9.0"
+    sources: [Watch, Shared]
+    info:
+      path: Watch/Info.plist
+      properties:
+        CFBundleDisplayName: Musica
+        WKApplication: true
+        WKCompanionAppBundleIdentifier: pt.josepires.musica
+        UIBackgroundModes: [audio]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: pt.josepires.musica.watchkitapp
