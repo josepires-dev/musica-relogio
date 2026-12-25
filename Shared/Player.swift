@@ -188,6 +188,32 @@ final class Player: NSObject, ObservableObject, AVAudioPlayerDelegate {
         }
     }
 
+    #if os(watchOS)
+    /// O altifalante não aceita a política "longFormAudio" dos auscultadores:
+    /// fecha a sessão antiga e tenta as categorias que o relógio permite.
+    private func startSpeaker(_ session: AVAudioSession, _ done: @escaping () -> Void) {
+        try? session.setActive(false, options: .notifyOthersOnDeactivation)
+        var why: [String] = []
+        for category in [AVAudioSession.Category.playback, .soloAmbient, .ambient] {
+            do {
+                try session.setCategory(category, mode: .default, policy: .default, options: [])
+                try session.setActive(true)
+                return done()
+            } catch {
+                why.append("\((error as NSError).code)")
+            }
+        }
+        try? session.setCategory(.playback, mode: .default, policy: .default, options: [])
+        session.activate(options: []) { ok, error in
+            DispatchQueue.main.async {
+                if ok { return done() }
+                if let error { why.append("\((error as NSError).code)") }
+                self.error = "O relógio não deixou usar o altifalante. Fecha outras apps com som e tenta de novo. (códigos \(why.joined(separator: ", ")))"
+            }
+        }
+    }
+    #endif
+
     private func activate(_ done: @escaping () -> Void) {
         let session = AVAudioSession.sharedInstance()
         do {
@@ -202,6 +228,7 @@ final class Player: NSObject, ObservableObject, AVAudioPlayerDelegate {
                 }
                 return
             }
+            return startSpeaker(session, done)
             #endif
             try session.setCategory(.playback, mode: .default)
             try session.setActive(true)

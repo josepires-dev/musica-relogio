@@ -268,6 +268,12 @@ struct PlayerView: View {
             NowPlayingView()
         }
         .tabViewStyle(.page)
+        // Mostra o erro inteiro, com scroll se for preciso.
+        .alert("Sem som", isPresented: Binding(get: { player.error != nil }, set: { if !$0 { player.error = nil } })) {
+            Button("OK") { player.error = nil }
+        } message: {
+            Text(player.error ?? "")
+        }
     }
 
     private var controls: some View {
