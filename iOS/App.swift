@@ -23,6 +23,9 @@ struct RootView: View {
     @ObservedObject private var sync = Sync.shared
     @State private var tab = UserDefaults.standard.integer(forKey: "tab")
     @Environment(\.scenePhase) private var phase
+    #if DEBUG
+    @State private var demoScreen = ""
+    #endif
 
     var body: some View {
         TabView(selection: $tab) {
@@ -35,6 +38,14 @@ struct RootView: View {
         .onChange(of: phase) { now in
             if now == .active { Library.shared.scan(); Sync.shared.refresh() }
         }
+        #if DEBUG
+        .overlay {
+            if demoScreen == "leitor" { PlayerView() }
+            if demoScreen == "playlist", let list = Library.shared.playlists.first {
+                Screen { SongsView(source: .playlist(list.id)) }
+            }
+        }
+        #endif
         .task {
             Library.shared.scan()
             #if DEBUG
@@ -66,6 +77,7 @@ struct RootView: View {
             try? text.write(to: Paths.docs.appendingPathComponent("teste.txt"), atomically: true, encoding: .utf8)
             Player.shared.play(lib.songs)
         }
+        demoScreen = UserDefaults.standard.string(forKey: "abrir") ?? ""
     }
     #endif
 }
