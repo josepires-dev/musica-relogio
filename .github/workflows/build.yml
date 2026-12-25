@@ -7,7 +7,9 @@ jobs:
       - uses: actions/checkout@v4
       - run: brew install xcodegen
       - run: xcodegen generate
-      - run: xcodebuild -project Musica.xcodeproj -scheme Musica -configuration Release -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+      - run: |
+          set -o pipefail
+          xcodebuild -project Musica.xcodeproj -scheme Musica -configuration Release -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | grep -E 'error:|warning: unre|BUILD' 
       - name: Empacotar IPA
         run: |
           mkdir Payload
@@ -18,3 +20,21 @@ jobs:
         with:
           name: Musica-ipa
           path: Musica.ipa
+
+  ecras:
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - run: xcodegen generate
+      - name: Compilar para o simulador
+        run: |
+          set -o pipefail
+          xcodebuild -project Musica.xcodeproj -scheme Musica -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath sim ARCHS=x86_64 CODE_SIGNING_ALLOWED=NO build | grep -E 'error:|BUILD'
+      - name: Tirar imagens
+        run: bash tests/ecras.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ecras
+          path: ecras

@@ -15,9 +15,11 @@ targets:
       path: iOS/Info.plist
       properties:
         CFBundleDisplayName: Musica
-        CFBundleShortVersionString: "1.1"
-        CFBundleVersion: "2"
+        CFBundleShortVersionString: "2.0"
+        CFBundleVersion: "3"
         UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIUserInterfaceStyle: Dark
         UIFileSharingEnabled: true
         LSSupportsOpeningDocumentsInPlace: true
         UIBackgroundModes: [audio]
@@ -37,8 +39,8 @@ targets:
       path: Watch/Info.plist
       properties:
         CFBundleDisplayName: Musica
-        CFBundleShortVersionString: "1.1"
-        CFBundleVersion: "2"
+        CFBundleShortVersionString: "2.0"
+        CFBundleVersion: "3"
         WKApplication: true
         WKCompanionAppBundleIdentifier: pt.josepires.musica
         UIBackgroundModes: [audio]
